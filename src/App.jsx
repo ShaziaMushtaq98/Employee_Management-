@@ -58,7 +58,7 @@ function updateEmployee(updatedEmployee) {
     );
   }, [employees]);
 
-  // NEW - Cleanup Example
+ 
   useEffect(() => {
     function handleResize() {
       console.log("Window Width:", window.innerWidth);
