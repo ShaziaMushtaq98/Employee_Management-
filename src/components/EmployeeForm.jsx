@@ -8,7 +8,7 @@ editingEmployee,
 updateEmployee
 })
  {
-  console.log("Editing Employee:", editingEmployee);
+  
   const [name, setName] = useState("");
   const [department, setDepartment] = useState("");
   useEffect(() => {
