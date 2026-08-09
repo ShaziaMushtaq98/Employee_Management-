@@ -59,18 +59,7 @@ function updateEmployee(updatedEmployee) {
   }, [employees]);
 
  
-  useEffect(() => {
-    function handleResize() {
-      console.log("Window Width:", window.innerWidth);
-    }
-
-    // Add Event Listener
-    window.addEventListener("resize", handleResize);
-    // Cleanup Function
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
+  
 
   // Search Employees
   const filteredEmployees = employees.filter((employee) =>

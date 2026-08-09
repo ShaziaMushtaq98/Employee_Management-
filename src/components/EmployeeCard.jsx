@@ -12,12 +12,11 @@ function EmployeeCard({ employee, onDelete, onEdit }) {
       </p>
 
       <div className="flex gap-3">
-        <button
+   <Button
+  text="Edit"
   onClick={() => onEdit(employee)}
-  className="bg-yellow-500 text-white px-4 py-2 rounded"
->
-  Edit
-</button>
+  className="bg-yellow-500"
+/>
         <Link
           to={`/employee/${employee.id}`}
           className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
@@ -26,11 +25,10 @@ function EmployeeCard({ employee, onDelete, onEdit }) {
         </Link>
 
         <Button
+  text="Delete"
   onClick={() => onDelete(employee.id)}
-  className="bg-red-500 text-white px-3 py-2 rounded mt-3"
->
-  Delete
-</Button>
+  className="bg-red-500"
+/>
       </div>
     </div>
   );
