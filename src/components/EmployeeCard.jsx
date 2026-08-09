@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-
+import Button from "./Button";
 function EmployeeCard({ employee, onDelete, onEdit }) {
   return (
     <div className="bg-white shadow-md rounded-lg p-5 hover:shadow-xl transition">
@@ -25,12 +25,12 @@ function EmployeeCard({ employee, onDelete, onEdit }) {
           View
         </Link>
 
-        <button
-          onClick={() => onDelete(employee.id)}
-          className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
-        >
-          Delete
-        </button>
+        <Button
+  onClick={() => onDelete(employee.id)}
+  className="bg-red-500 text-white px-3 py-2 rounded mt-3"
+>
+  Delete
+</Button>
       </div>
     </div>
   );
