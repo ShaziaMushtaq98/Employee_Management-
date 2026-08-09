@@ -26,25 +26,35 @@ setDepartment(editingEmployee.department);
   useEffect(() => {
   inputRef.current.focus();
 }, []);
-function handleSubmit(){
+function handleSubmit() {
+  // Validation
+  if (!name.trim() || !department.trim()) {
+    return;
+  }
 
-const employee = {
-id: editingEmployee
-? editingEmployee.id
-: Date.now(),
+  // Edit existing employee
+  if (editingEmployee) {
+    const updatedEmployee = {
+      id: editingEmployee.id,
+      name: name,
+      department: department,
+    };
 
-name,
-department
-};
+    updateEmployee(updatedEmployee);
+  } 
+  // Add new employee
+  else {
+    const newEmployee = {
+      id: Date.now(),
+      name: name,
+      department: department,
+    };
 
-if(editingEmployee){
-updateEmployee(employee);
-}
-else{
-addEmployee(employee);
-}
-setName("");
-setDepartment("");
+    addEmployee(newEmployee);
+  }
+
+  setName("");
+  setDepartment("");
 }
   return (
     <div className="bg-white shadow p-5 rounded-lg mb-5">
