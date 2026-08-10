@@ -78,12 +78,11 @@ function handleSubmit() {
   value={department}
   onChange={(e) => setDepartment(e.target.value)}
 />
-    <Button
+<Button
+  text={editingEmployee ? "Update Employee" : "Add Employee"}
   onClick={handleSubmit}
-  className="bg-blue-600 text-white px-4 py-2 rounded"
->
-  {editingEmployee ? "Update Employee" : "Add Employee"}
-</Button>
+  className="bg-blue-600"
+/>
     </div>
   );
 }
