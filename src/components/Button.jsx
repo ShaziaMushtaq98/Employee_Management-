@@ -1,5 +1,5 @@
 function Button({
-  text,
+  children,
   onClick,
   type = "button",
   className = "",
@@ -10,7 +10,7 @@ function Button({
       onClick={onClick}
       className={`px-4 py-2 rounded-lg text-white ${className}`}
     >
-      {text}
+      {children}
     </button>
   );
 }
