@@ -1,19 +1,27 @@
-function Input({
-  type,
-  placeholder,
-  value,
-  onChange,
-  inputRef,
-}) {
+import { forwardRef } from "react";
+const Input = forwardRef(function Input(
+  {
+    type = "text",
+    placeholder,
+    id,
+    name,
+    autoComplete,
+    ...props
+  },
+  ref
+) {
   return (
     <input
-      ref={inputRef}
+      ref={ref}
+      id={id}
+      name={name}
       type={type}
       placeholder={placeholder}
-      value={value}
-      onChange={onChange}
-      className="border p-2 rounded w-full mb-3"
+      autoComplete={autoComplete}
+      className="w-full border border-gray-300 rounded-lg px-4 py-2 mb-2"
+      {...props}
     />
   );
-}
+});
+
 export default Input;
