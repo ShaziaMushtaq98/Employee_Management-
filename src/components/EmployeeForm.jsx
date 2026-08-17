@@ -1,104 +1,309 @@
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { useDispatch } from "react-redux";
 
 import Input from "./Input";
 import Button from "./Button";
-import { useState, useRef, useEffect } from "react";
 
-function EmployeeForm({
+import {
   addEmployee,
-  editingEmployee,
   updateEmployee,
-}) {
-  const [name, setName] = useState("");
-  const [department, setDepartment] = useState("");
+} from "../store/employeeSlice";
 
-  const inputRef = useRef(null);
+function EmployeeForm({ editingEmployee, setEditingEmployee }) {
+  const dispatch = useDispatch();
 
-  // When editingEmployee changes,
-  // put its data into the form
+  // Dynamic skills
+  const [skills, setSkills] = useState([]);
+  const [skillInput, setSkillInput] = useState("");
+
+  // React Hook Form
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      name: "",
+      department: "",
+      email: "",
+      salary: "",
+    },
+  });
+
+  // Load employee data when editing
   useEffect(() => {
     if (editingEmployee) {
-      setName(editingEmployee.name);
-      setDepartment(editingEmployee.department);
+      reset({
+        name: editingEmployee.name,
+        department: editingEmployee.department,
+        email: editingEmployee.email || "",
+        salary: editingEmployee.salary || "",
+      });
+
+      setSkills(editingEmployee.skills || []);
+    } else {
+      reset({
+        name: "",
+        department: "",
+        email: "",
+        salary: "",
+      });
+
+      setSkills([]);
     }
-  }, [editingEmployee]);
+  }, [editingEmployee, reset]);
 
-  // Focus on employee name input
-  // when component loads
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  function handleSubmit() {
-    // Validation
-    if (!name.trim() || !department.trim()) {
-      alert("Please enter employee name and department.");
+  // Add a skill
+  function addSkill() {
+    if (!skillInput.trim()) {
       return;
     }
 
-    // Update existing employee
+    setSkills([...skills, skillInput.trim()]);
+    setSkillInput("");
+  }
+
+  // Remove a skill
+  function removeSkill(index) {
+    setSkills(
+      skills.filter((_, i) => i !== index)
+    );
+  }
+
+  // Submit form
+  function onSubmit(data) {
     if (editingEmployee) {
-      const updatedEmployee = {
-        id: editingEmployee.id,
-        name: name.trim(),
-        department: department.trim(),
-      };
+      // Update employee
+      dispatch(
+        updateEmployee({
+          id: editingEmployee.id,
+          name: data.name,
+          department: data.department,
+          email: data.email,
+          salary: Number(data.salary),
+          skills: skills,
+        })
+      );
 
-      updateEmployee(updatedEmployee);
-    }
-
-    // Add new employee
-    else {
-      const newEmployee = {
-        id: Date.now(),
-        name: name.trim(),
-        department: department.trim(),
-      };
-
-      addEmployee(newEmployee);
+      setEditingEmployee(null);
+    } else {
+      // Add employee
+      dispatch(
+        addEmployee({
+          id: Date.now(),
+          name: data.name,
+          department: data.department,
+          email: data.email,
+          salary: Number(data.salary),
+          skills: skills,
+        })
+      );
     }
 
     // Clear form
-    setName("");
-    setDepartment("");
+    reset({
+      name: "",
+      department: "",
+      email: "",
+      salary: "",
+    });
+
+    setSkills([]);
+    setSkillInput("");
   }
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
+    <div className="bg-white p-6 rounded-lg shadow">
 
+      {/* Heading */}
       <h2 className="text-xl font-bold mb-4">
         {editingEmployee
           ? "Update Employee"
           : "Add Employee"}
       </h2>
 
-      <Input
-        inputRef={inputRef}
-        type="text"
-        placeholder="Employee Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      <form onSubmit={handleSubmit(onSubmit)}>
 
-      <Input
-        type="text"
-        placeholder="Department"
-        value={department}
-        onChange={(e) => setDepartment(e.target.value)}
-      />
+        {/* Employee Name */}
+        <label
+          htmlFor="name"
+          className="block font-medium mb-1"
+        >
+          Employee Name
+        </label>
 
-      <Button
-        text={
-          editingEmployee
-            ? "Update Employee"
-            : "Add Employee"
-        }
-        onClick={handleSubmit}
-        className="bg-blue-600 hover:bg-blue-700"
-      />
+        <Input
+          id="name"
+          type="text"
+          placeholder="Employee Name"
+          autoComplete="name"
+          {...register("name", {
+            required: "Employee name is required",
+          })}
+        />
 
+        {errors.name && (
+          <p className="text-red-500 text-sm mb-3">
+            {errors.name.message}
+          </p>
+        )}
+
+        {/* Department */}
+        <label
+          htmlFor="department"
+          className="block font-medium mb-1"
+        >
+          Department
+        </label>
+
+        <Input
+          id="department"
+          type="text"
+          placeholder="Department"
+          autoComplete="organization"
+          {...register("department", {
+            required: "Department is required",
+          })}
+        />
+
+        {errors.department && (
+          <p className="text-red-500 text-sm mb-3">
+            {errors.department.message}
+          </p>
+        )}
+
+        {/* Email */}
+        <label
+          htmlFor="email"
+          className="block font-medium mb-1"
+        >
+          Email
+        </label>
+
+        <Input
+          id="email"
+          type="email"
+          placeholder="Email"
+          autoComplete="email"
+          {...register("email", {
+            required: "Email is required",
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message:
+                "Please enter a valid email address",
+            },
+          })}
+        />
+
+        {errors.email && (
+          <p className="text-red-500 text-sm mb-3">
+            {errors.email.message}
+          </p>
+        )}
+
+        {/* Salary */}
+        <label
+          htmlFor="salary"
+          className="block font-medium mb-1"
+        >
+          Salary
+        </label>
+
+        <Input
+          id="salary"
+          type="number"
+          placeholder="Salary"
+          autoComplete="off"
+          {...register("salary", {
+            required: "Salary is required",
+            min: {
+              value: 1,
+              message: "Salary must be greater than 0",
+            },
+          })}
+        />
+
+        {errors.salary && (
+          <p className="text-red-500 text-sm mb-3">
+            {errors.salary.message}
+          </p>
+        )}
+
+        {/* Skills */}
+        <div className="mb-4">
+
+          <label
+            htmlFor="skillInput"
+            className="block font-medium mb-2"
+          >
+            Skills
+          </label>
+
+          <div className="flex gap-2">
+
+            <input
+              id="skillInput"
+              type="text"
+              placeholder="Enter a skill"
+              autoComplete="off"
+              value={skillInput}
+              onChange={(e) =>
+                setSkillInput(e.target.value)
+              }
+              className="flex-1 border border-gray-300 rounded-lg px-4 py-2"
+            />
+
+            <Button
+              type="button"
+              text="Add Skill"
+              onClick={addSkill}
+              className="bg-green-600"
+            />
+
+          </div>
+
+          {/* Skills List */}
+          <div className="mt-3 space-y-2">
+
+            {skills.map((skill, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded"
+              >
+
+                <span>{skill}</span>
+
+                <Button
+                  type="button"
+                  text="Remove"
+                  onClick={() =>
+                    removeSkill(index)
+                  }
+                  className="bg-red-500"
+                />
+
+              </div>
+            ))}
+
+          </div>
+        </div>
+
+        {/* Submit Button */}
+        <Button
+          type="submit"
+          text={
+            editingEmployee
+              ? "Update Employee"
+              : "Add Employee"
+          }
+          className="bg-blue-600"
+        />
+
+      </form>
     </div>
   );
 }
 
 export default EmployeeForm;
-
